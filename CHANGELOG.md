@@ -28,6 +28,7 @@ and this project uses [maintenance-based versioning](TOKENSAVE-VERSIONING.md), n
 
 ### Fixed
 
+- Keep the full Dead code scope notice visible at 36 columns in Explore. (Refs #1520)
 - Separate the language counts from the node kinds in the Ratatui Status view, which were printed without a gap. (Refs #1444)
 
 ## [8.0.0-rc.8] - 2026-12-23
