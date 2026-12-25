@@ -28,6 +28,7 @@ and this project uses [maintenance-based versioning](TOKENSAVE-VERSIONING.md), n
 
 ### Fixed
 
+- Show both the failed OSV refresh and a later check failure on narrow terminals. (Refs #1520)
 - Separate the language counts from the node kinds in the Ratatui Status view, which were printed without a gap. (Refs #1444)
 
 ## [8.0.0-rc.8] - 2026-12-23
