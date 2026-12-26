@@ -62,7 +62,9 @@ HTML_ID_RE = re.compile(r"\b(?:id|name)=\"([^\"]+)\"")
 SIDEBAR_RE = re.compile(r"<!-- wiki-sidebar:start -->(.*?)<!-- wiki-sidebar:end -->", re.S)
 OMIT_RE = re.compile(r"\n?<!-- wiki:omit-start -->.*?<!-- wiki:omit-end -->\n?", re.S)
 SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
-CODE_SPAN_RE = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")
+# Consume escapes and unmatched runs intact so neither starts a code span.
+# Only the middle alternative captures a matched pair's opening delimiter.
+CODE_SPAN_RE = re.compile(r"\\[\\`]|(`+)(?!`).+?(?<!`)\1(?!`)|`+")
 
 
 def link_targets(line: str):
@@ -71,7 +73,7 @@ def link_targets(line: str):
     Keep labels intact for the link matcher. Spaces hide brackets and HTML
     inside code without moving the destination, even in a mixed label.
     """
-    masked = CODE_SPAN_RE.sub(lambda m: " " * len(m.group()), line)
+    masked = CODE_SPAN_RE.sub(lambda m: " " * len(m.group()) if m[1] else m.group(), line)
     for match in MD_LINK_RE.finditer(masked):
         yield (*match.span(3), "image" if match.group(1) else "link")
     for match in HTML_ATTR_RE.finditer(masked):

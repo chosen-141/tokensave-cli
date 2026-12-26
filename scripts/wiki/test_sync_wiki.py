@@ -173,6 +173,17 @@ class BuildTest(unittest.TestCase):
             source.replace('](SECOND.md)', '](Second)').replace('href="FIRST.md"', 'href="First-Page"'),
         )
 
+    def test_escaped_and_unmatched_backticks_do_not_hide_links(self):
+        converter = sync_wiki.Converter(self.fixture.root, "owner/repo", "main")
+        for source in (
+            r"\` [page](SECOND.md) \` `[example](MISSING.md)`",
+            "unmatched `` [page](SECOND.md) `[example](MISSING.md)`",
+            r"\\`[example](MISSING.md)` [page](SECOND.md)",
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(list(sync_wiki.links(source)), [(1, "SECOND.md", False)])
+                self.assertEqual(converter.convert(source), source.replace("SECOND.md", "Second"))
+
     def test_validation_catches_a_broken_link_with_code_in_the_label(self):
         source = '[`[` and `]` characters](MISSING.md) [`help`](FIRST.md#missing)'
         self.assertEqual(
