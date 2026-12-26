@@ -1533,6 +1533,14 @@ pub(crate) mod tests {
             assert!(screen.contains("OSV refresh FAILED"), "{screen}");
             assert!(screen.contains("CHECK FAILED"), "{screen}");
         }
+        if let Some(Ok(report)) = &mut view.report {
+            report.borrowed_index = Some("main".to_owned());
+        }
+        for height in [3, 6] {
+            let screen = draw(&mut view, 36, height);
+            assert!(screen.contains("NOT THIS BRANCH, CHECK FAILED"), "{screen}");
+            assert!(screen.contains("OSV refresh FAILED"), "{screen}");
+        }
 
         let mut view = VulnReachabilityView::new(false);
         assert!(view.poll(|request| Some((request, Err("Project is not initialized".to_owned())))));
