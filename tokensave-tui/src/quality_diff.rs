@@ -970,14 +970,19 @@ mod tests {
         let failed = screen(&mut view, 120, 16);
         assert!(failed.contains("Rerun failed, old report: index locked"));
         assert!(failed.contains("Regressions: 2"));
+        let narrow = screen(&mut view, 36, 6);
+        assert!(narrow.contains("Rerun failed, old report"), "{narrow}");
         assert_eq!(view.cursor, 1);
 
         assert!(press(&mut view, KeyCode::Char('r')));
         assert!(view.cancel(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)));
-        assert!(!view.poll(|_| panic!("cancelled rerun restarted")));
+        // A late result from the cancelled comparison must not replace the report.
+        assert!(!view.poll(|_| Some(Ok(report(true, Vec::new())))));
         let cancelled = screen(&mut view, 120, 16);
         assert!(cancelled.contains("Rerun cancelled, old report"));
         assert!(cancelled.contains("Regressions: 2"));
+        let narrow = screen(&mut view, 36, 6);
+        assert!(narrow.contains("Rerun cancelled, old report"), "{narrow}");
         assert_eq!(view.cursor, 1);
 
         assert!(press(&mut view, KeyCode::Char('r')));
